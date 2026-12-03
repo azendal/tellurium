@@ -28,7 +28,7 @@ Tellurium provides a variety of assertion methods:
 - `toBeNull()`: Checks if the value is `null`.
 - `toBeTruthy()`: Checks if the value is truthy.
 - `toBeCalled()`: Checks if the spied function has been called.
-- `toBeCalledWith(expected)`: Checks if the spied function has been called with the expected arguments.
+- `toBeCalledWith(expected)`: Checks if the spied function has been called with the expected arguments, given as an array (e.g. `[2, 3]`). Arguments are compared by value, and any recorded call can match.
 - `toReturn(expected)`: Checks if the spied function returns the expected value.
 - `toBeGreaterThan(expected)`: Checks if the value is greater than the expected value.
 - `toBeLessThan(expected)`: Checks if the value is less than the expected value.

@@ -56,6 +56,34 @@ Tellurium.suite('Tellurium')(function() {
             this.completed();
         });
 
+        this.specify('spy toBeCalledWith matches the arguments of a call')(function () {
+            var object = {
+                spied : function() {}
+            };
+
+            var spy = this.spy().on(object).method('spied');
+            object.spied('first');
+            object.spied(1, 'x', [1, 2], { a : { b : 2 } });
+
+            this.assert(spy).toBeCalledWith(['first']);
+            this.assert(spy).toBeCalledWith([1, 'x', [1, 2], { a : { b : 2 } }]);
+            this.assert(spy).not().toBeCalledWith([1, 'x']);
+            this.assert(spy).not().toBeCalledWith([1, 'x', [1, 2], { a : { b : 3 } }]);
+            this.assert(spy).not().toBeCalledWith([1, 'x', [1, 2], { a : { b : 2 } }, 'extra']);
+            this.completed();
+        });
+
+        this.specify('spy toBeCalledWith fails when the spy was never called')(function () {
+            var object = {
+                spied : function() {}
+            };
+
+            var spy = this.spy().on(object).method('spied');
+
+            this.assert(spy).not().toBeCalledWith([]);
+            this.completed();
+        });
+
         this.specify('spec assertions must be equal to assertion run')(function() {
             this.assert(this.assertions.length).toBe(0);
             this.assert(this.assertions.length).toBe(1);
