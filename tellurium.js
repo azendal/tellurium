@@ -249,6 +249,62 @@ Class(Tellurium, 'Assertion')({
         return this;
     },
 
+    /**
+     * Compares two values by content: arrays and objects of the same type are
+     * equal when they hold equal values under the same own keys, dates and
+     * regular expressions by value, everything else uses ===.
+     */
+    areEqual : function (actual, expected) {
+        var key, type, hasOwn = Object.prototype.hasOwnProperty;
+
+        if (actual === expected) {
+            return true;
+        }
+
+        // NaN is the only value not equal to itself
+        if (actual !== actual && expected !== expected) {
+            return true;
+        }
+
+        if (actual === null || expected === null
+                || typeof actual !== 'object' || typeof expected !== 'object') {
+            return false;
+        }
+
+        type = Object.prototype.toString.call(actual);
+        if (type !== Object.prototype.toString.call(expected)) {
+            return false;
+        }
+
+        if (type === '[object Date]') {
+            return actual.getTime() === expected.getTime();
+        }
+
+        if (type === '[object RegExp]') {
+            return actual.toString() === expected.toString();
+        }
+
+        if (type === '[object Array]' && actual.length !== expected.length) {
+            return false;
+        }
+
+        for (key in actual) {
+            if (hasOwn.call(actual, key)) {
+                if (!hasOwn.call(expected, key) || !this.areEqual(actual[key], expected[key])) {
+                    return false;
+                }
+            }
+        }
+
+        for (key in expected) {
+            if (hasOwn.call(expected, key) && !hasOwn.call(actual, key)) {
+                return false;
+            }
+        }
+
+        return true;
+    },
+
     prototype : {
         TYPE_TRUE         : 'TYPE_TRUE',
         TYPE_FALSE        : 'TYPE_FALSE',
@@ -345,7 +401,15 @@ Tellurium.Assertion.includeAssertions({
     },
 
     toBeCalledWith : function (expected) {
-        return (this.actual.called[0].arguments === expected);
+        var i;
+
+        for (i = 0; i < this.actual.called.length; i += 1) {
+            if (Tellurium.Assertion.areEqual(this.actual.called[i].arguments, expected)) {
+                return true;
+            }
+        }
+
+        return false;
     },
 
     toReturn : function (expected) {
